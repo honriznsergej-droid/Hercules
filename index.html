@@ -154,6 +154,28 @@
                 </div>
             </div>
 
+            <!-- Выбор персонажа из GitHub (hero.png / heromonkey.png) -->
+            <div class="mb-5">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-200/80 mb-2">Выбери героя</div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" id="char-btn-heracles" data-char="heracles" class="char-select-btn flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-2xl bg-amber-400/20 border-2 border-amber-300 text-amber-200 shadow-lg transition cursor-pointer">
+                        <div class="w-12 h-12 rounded-xl bg-slate-950/60 border border-amber-300/40 flex items-center justify-center overflow-hidden">
+                            <img id="preview-heracles" alt="Геракл" class="w-full h-full object-contain hidden">
+                            <span id="fallback-heracles" class="text-2xl">🏛️</span>
+                        </div>
+                        <span class="text-xs font-black tracking-wide">Геракл</span>
+                    </button>
+
+                    <button type="button" id="char-btn-monkey" data-char="monkey" class="char-select-btn flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border-2 border-white/15 hover:border-amber-300/50 text-slate-300 transition cursor-pointer">
+                        <div class="w-12 h-12 rounded-xl bg-slate-950/60 border border-amber-300/40 flex items-center justify-center overflow-hidden">
+                            <img id="preview-monkey" alt="Геракл обезьяна" class="w-full h-full object-contain hidden">
+                            <span id="fallback-monkey" class="text-2xl">🐵</span>
+                        </div>
+                        <span class="text-xs font-black tracking-wide">Геракл обезьяна</span>
+                    </button>
+                </div>
+            </div>
+
             <!-- Блок результатов игры -->
             <div id="gameover-stats" class="hidden bg-amber-950/50 border border-amber-400/40 rounded-2xl p-4 mb-5">
                 <div class="grid grid-cols-2 gap-3">
@@ -303,6 +325,11 @@
             visualFacing: 1,
             walkCycle: 0,
             catchSquash: 0,
+            selectedChar: localStorage.getItem('heraclesSelectedChar') || 'heracles',
+            sprites: {
+                heracles: null,
+                monkey: null
+            },
             customImg: null
         };
 
@@ -311,9 +338,34 @@
             right: false
         };
 
+        const charBtns = document.querySelectorAll('.char-select-btn');
+        const previewHeracles = document.getElementById('preview-heracles');
+        const fallbackHeracles = document.getElementById('fallback-heracles');
+        const previewMonkey = document.getElementById('preview-monkey');
+        const fallbackMonkey = document.getElementById('fallback-monkey');
+
+        function applySelectedCharacter(charKey) {
+            player.selectedChar = charKey;
+            localStorage.setItem('heraclesSelectedChar', charKey);
+            player.customImg = player.sprites[charKey] || null;
+
+            charBtns.forEach((btn) => {
+                const isActive = btn.dataset.char === charKey;
+                btn.className = isActive
+                    ? 'char-select-btn flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-2xl bg-amber-400/20 border-2 border-amber-300 text-amber-200 shadow-lg transition cursor-pointer'
+                    : 'char-select-btn flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border-2 border-white/15 hover:border-amber-300/50 text-slate-300 transition cursor-pointer';
+            });
+        }
+
+        charBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                applySelectedCharacter(btn.dataset.char);
+            });
+        });
+
         hudHigh.textContent = game.highScore;
 
-        // Автоматическая загрузка hero.png / bg.jpg из репозитория GitHub (поддержка любого регистра)
+        // Автоматическая загрузка hero.png, heromonkey.png и bg.jpg из репозитория GitHub (поддержка любого регистра)
         function loadFirstAvailableImage(candidates, onSuccess) {
             let idx = 0;
             function tryNext() {
@@ -328,6 +380,34 @@
             }
             tryNext();
         }
+
+        loadFirstAvailableImage(
+            ['hero.png', 'hero.PNG', 'hero.webp', 'hero.WEBP', 'hero.jpg', 'hero.JPG'],
+            (img) => {
+                player.sprites.heracles = img;
+                previewHeracles.src = img.src;
+                previewHeracles.classList.remove('hidden');
+                fallbackHeracles.classList.add('hidden');
+                if (player.selectedChar === 'heracles') {
+                    player.customImg = img;
+                }
+            }
+        );
+
+        loadFirstAvailableImage(
+            ['heromonkey.png', 'heromonkey.PNG', 'heromonkey.webp', 'heromonkey.WEBP', 'heromonkey.jpg', 'heromonkey.JPG'],
+            (img) => {
+                player.sprites.monkey = img;
+                previewMonkey.src = img.src;
+                previewMonkey.classList.remove('hidden');
+                fallbackMonkey.classList.add('hidden');
+                if (player.selectedChar === 'monkey') {
+                    player.customImg = img;
+                }
+            }
+        );
+
+        applySelectedCharacter(player.selectedChar);
 
         loadFirstAvailableImage(
             ['hero.png', 'hero.PNG', 'hero.webp', 'hero.WEBP', 'hero.jpg', 'hero.JPG'],
