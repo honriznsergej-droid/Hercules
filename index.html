@@ -899,40 +899,24 @@
             ctx.save();
             ctx.translate(player.x, groundY);
 
-            // Яркое синее энергетическое свечение вокруг героя (активно 5 секунд после нажатия)
+            // Мягкое синее свечение вокруг героя без жёстких кругов и обводок
             if (game.shieldTime > 0) {
                 const isExpiring = game.shieldTime < 1.3;
-                const blinkAlpha = isExpiring ? (0.45 + 0.45 * Math.sin(game.time * 24)) : 0.95;
-                const pulseR = 118 + Math.sin(game.time * 8) * 5;
+                const blinkAlpha = isExpiring ? (0.45 + 0.45 * Math.sin(game.time * 24)) : 1;
+                const pulseR = 135 + Math.sin(game.time * 6) * 8;
 
                 ctx.save();
                 ctx.globalAlpha = blinkAlpha;
-                const domeGrad = ctx.createRadialGradient(0, -95, 16, 0, -95, pulseR);
-                domeGrad.addColorStop(0, 'rgba(59, 130, 246, 0.35)');
-                domeGrad.addColorStop(0.55, 'rgba(37, 99, 235, 0.32)');
-                domeGrad.addColorStop(0.85, 'rgba(56, 189, 248, 0.45)');
-                domeGrad.addColorStop(1, 'rgba(37, 99, 235, 0)');
+                const glowGrad = ctx.createRadialGradient(0, -95, 10, 0, -95, pulseR);
+                glowGrad.addColorStop(0, 'rgba(96, 165, 250, 0.55)');
+                glowGrad.addColorStop(0.45, 'rgba(56, 189, 248, 0.28)');
+                glowGrad.addColorStop(0.75, 'rgba(37, 99, 235, 0.12)');
+                glowGrad.addColorStop(1, 'rgba(37, 99, 235, 0)');
 
-                ctx.fillStyle = domeGrad;
+                ctx.fillStyle = glowGrad;
                 ctx.beginPath();
                 ctx.arc(0, -95, pulseR, 0, Math.PI * 2);
                 ctx.fill();
-
-                ctx.shadowColor = '#38bdf8';
-                ctx.shadowBlur = 18;
-                ctx.strokeStyle = '#60a5fa';
-                ctx.lineWidth = 3.5;
-                ctx.beginPath();
-                ctx.arc(0, -95, pulseR * 0.86, 0, Math.PI * 2);
-                ctx.stroke();
-
-                ctx.strokeStyle = '#bae6fd';
-                ctx.lineWidth = 2;
-                ctx.setLineDash([14, 10]);
-                ctx.lineDashOffset = -game.time * 55;
-                ctx.beginPath();
-                ctx.arc(0, -95, pulseR * 0.94, 0, Math.PI * 2);
-                ctx.stroke();
                 ctx.restore();
             }
 
