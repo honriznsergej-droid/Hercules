@@ -899,30 +899,39 @@
             ctx.save();
             ctx.translate(player.x, groundY);
 
-            // Силовой купол щита вокруг героя (активен 5 секунд после ручного нажатия)
+            // Яркое синее энергетическое свечение вокруг героя (активно 5 секунд после нажатия)
             if (game.shieldTime > 0) {
                 const isExpiring = game.shieldTime < 1.3;
-                const blinkAlpha = isExpiring ? (0.45 + 0.45 * Math.sin(game.time * 24)) : 0.85;
-                const pulseR = 112 + Math.sin(game.time * 8) * 4;
+                const blinkAlpha = isExpiring ? (0.45 + 0.45 * Math.sin(game.time * 24)) : 0.95;
+                const pulseR = 118 + Math.sin(game.time * 8) * 5;
 
                 ctx.save();
                 ctx.globalAlpha = blinkAlpha;
-                const domeGrad = ctx.createRadialGradient(0, -85, 22, 0, -85, pulseR);
-                domeGrad.addColorStop(0, 'rgba(56, 189, 248, 0.05)');
-                domeGrad.addColorStop(0.7, 'rgba(34, 211, 238, 0.24)');
-                domeGrad.addColorStop(1, 'rgba(250, 204, 21, 0.55)');
+                const domeGrad = ctx.createRadialGradient(0, -95, 16, 0, -95, pulseR);
+                domeGrad.addColorStop(0, 'rgba(59, 130, 246, 0.35)');
+                domeGrad.addColorStop(0.55, 'rgba(37, 99, 235, 0.32)');
+                domeGrad.addColorStop(0.85, 'rgba(56, 189, 248, 0.45)');
+                domeGrad.addColorStop(1, 'rgba(37, 99, 235, 0)');
 
                 ctx.fillStyle = domeGrad;
                 ctx.beginPath();
-                ctx.arc(0, -85, pulseR, 0, Math.PI * 2);
+                ctx.arc(0, -95, pulseR, 0, Math.PI * 2);
                 ctx.fill();
 
-                ctx.strokeStyle = '#67e8f9';
-                ctx.lineWidth = 3;
-                ctx.setLineDash([12, 8]);
-                ctx.lineDashOffset = -game.time * 45;
+                ctx.shadowColor = '#38bdf8';
+                ctx.shadowBlur = 18;
+                ctx.strokeStyle = '#60a5fa';
+                ctx.lineWidth = 3.5;
                 ctx.beginPath();
-                ctx.arc(0, -85, pulseR, 0, Math.PI * 2);
+                ctx.arc(0, -95, pulseR * 0.86, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#bae6fd';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([14, 10]);
+                ctx.lineDashOffset = -game.time * 55;
+                ctx.beginPath();
+                ctx.arc(0, -95, pulseR * 0.94, 0, Math.PI * 2);
                 ctx.stroke();
                 ctx.restore();
             }
@@ -964,13 +973,24 @@
                 const drawH = targetH;
                 const drawW = Math.min(230, Math.max(95, targetH * ratio));
 
-                ctx.shadowColor = 'rgba(253, 224, 71, 0.28)';
-                ctx.shadowBlur = 14;
-                ctx.shadowOffsetY = -2;
+                if (game.shieldTime > 0) {
+                    ctx.shadowColor = '#38bdf8';
+                    ctx.shadowBlur = 34;
+                    ctx.shadowOffsetY = 0;
+                } else {
+                    ctx.shadowColor = 'rgba(253, 224, 71, 0.28)';
+                    ctx.shadowBlur = 14;
+                    ctx.shadowOffsetY = -2;
+                }
 
                 ctx.drawImage(player.customImg, -drawW / 2 + 12, -drawH + 10, drawW, drawH);
                 ctx.restore();
                 return;
+            }
+
+            if (game.shieldTime > 0) {
+                ctx.shadowColor = '#38bdf8';
+                ctx.shadowBlur = 28;
             }
 
             const capeWave = Math.sin(game.time * 7 + player.walkCycle) * 7;
@@ -1376,7 +1396,7 @@
             game.speedLevel = 1;
             game.lives = 3;
             game.combo = 0;
-            game.shieldCharges = 0;
+            game.shieldCharges = 1;
             game.shieldTime = 0;
             game.spawnTimer = 0.25;
             game.items = [];
